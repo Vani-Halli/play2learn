@@ -1,22 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { initializeApp } from 'firebase/app';
-import { getAuth, createUserWithEmailAndPassword, signInWithPopup, updateProfile, GoogleAuthProvider } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithPopup, updateProfile } from 'firebase/auth';
+import { auth, googleProvider } from './firebaseConfig';
 import './Signup.css';
-
-// Initialize Firebase
-const firebaseConfig = {
-  apiKey: "AIzaSyCQgFyhNohdhbSC7QkM0QmPUUa-voxMEQw",
-  authDomain: "play2learn-b84ef.firebaseapp.com",
-  projectId: "play2learn-b84ef",
-  storageBucket: "play2learn-b84ef.appspot.com",
-  messagingSenderId: "385714339470",
-  appId: "1:385714339470:web:a4af2fb156659f85dd13df"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const googleProvider = new GoogleAuthProvider();
 
 function Signup() {
   const [name, setName] = useState('');
@@ -45,11 +31,11 @@ function Signup() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    
+
     if (!validateForm()) return;
-    
+
     setIsLoading(true);
-    
+
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(userCredential.user, {
@@ -57,7 +43,6 @@ function Signup() {
       });
       const token = await userCredential.user.getIdToken();
 
-      // Send token to backend for verification
       const res = await fetch("http://localhost:5000/verifyToken", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -79,7 +64,6 @@ function Signup() {
     }
   };
 
-  // 🔹 Google Signup
   const handleGoogleSignup = async () => {
     try {
       setError("");
@@ -164,8 +148,8 @@ function Signup() {
               />
             </div>
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="signup-button"
               disabled={isLoading}
             >
