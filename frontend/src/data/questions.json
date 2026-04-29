@@ -1,0 +1,439 @@
+{
+  "default": [
+    {
+      "q": "What does === mean in JavaScript?",
+      "options": ["Assignment operator", "Strict equality comparison", "Loose equality comparison", "Type coercion operator"],
+      "answer": 1
+    },
+    {
+      "q": "Which array method returns a new array with elements that pass a test?",
+      "options": ["map", "reduce", "filter", "forEach"],
+      "answer": 2
+    },
+    {
+      "q": "Which keyword declares a block-scoped variable?",
+      "options": ["var", "let", "const", "static"],
+      "answer": 1
+    },
+    {
+      "q": "What is the output of typeof null?",
+      "options": ["null", "undefined", "object", "number"],
+      "answer": 2
+    }
+  ],
+  "company questions": [
+    {
+      "q": "Sprint demo in 10 minutes: your API returns 500 in prod for one endpoint. What is your BEST immediate action?",
+      "options": [
+        "Refactor the whole module for long-term stability",
+        "Roll back the last deploy and add a quick health-check alert",
+        "Ignore it for now and proceed with the demo",
+        "Open a Jira ticket and wait for triage tomorrow"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "You are optimizing a dashboard loading in 6s. Profiling shows 70% spent awaiting 4 sequential API calls. What is the most impactful first step?",
+      "options": [
+        "Minify CSS and images",
+        "Parallelize API calls and cache stable responses",
+        "Add a loading spinner to improve perceived speed",
+        "Move all logic to the client side"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "A payments feature intermittently fails under load. Logs show race conditions updating the same record. What's the best fix?",
+      "options": [
+        "Increase server CPU and memory",
+        "Introduce optimistic locking or transactions for writes",
+        "Retry failed writes endlessly",
+        "Disable concurrency until later"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "Security review flags secrets in code history. What should you do NOW?",
+      "options": [
+        "Remove the secrets from current code only",
+        "Rotate the secrets, purge from history, add pre-commit secret scanning",
+        "Document the incident and continue",
+        "Push secrets to .env and call it done"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "Your team debates microservices vs monolith for a new project. What's the most pragmatic first question?",
+      "options": [
+        "Which is more modern?",
+        "What's our team size and deployment complexity tolerance?",
+        "Which has better performance?",
+        "What does the competition use?"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "A critical bug is found in production. What's the first step?",
+      "options": [
+        "Start debugging immediately",
+        "Assess impact and notify stakeholders",
+        "Write a post-mortem",
+        "Blame the previous developer"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "Code review reveals a complex function with no tests. Best action?",
+      "options": [
+        "Approve it to avoid delays",
+        "Request tests before merging",
+        "Add tests yourself later",
+        "Document it and move on"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "Your API response time increased from 200ms to 2s after a deploy. First debugging step?",
+      "options": [
+        "Increase server resources",
+        "Check recent code changes and database queries",
+        "Add more caching",
+        "Restart all services"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "A junior developer asks for help with a bug. Best mentoring approach?",
+      "options": [
+        "Fix it for them quickly",
+        "Guide them through debugging process",
+        "Tell them to Google it",
+        "Assign it to someone else"
+      ],
+      "answer": 1
+    },
+    {
+      "q": "Technical debt is slowing feature development. How to address it?",
+      "options": [
+        "Stop all features and refactor everything",
+        "Allocate time each sprint for incremental improvements",
+        "Ignore it until it breaks",
+        "Rewrite the entire system"
+      ],
+      "answer": 1
+    }
+  ],
+  "aptitude": [
+    {
+      "q": "If a train travels 120 km in 2 hours, its average speed is?",
+      "options": ["40 km/h", "50 km/h", "60 km/h", "80 km/h"],
+      "answer": 2
+    },
+    {
+      "q": "The next number in the series 2, 6, 12, 20, ? is",
+      "options": ["24", "28", "30", "32"],
+      "answer": 1
+    },
+    {
+      "q": "What is 35% of 240?",
+      "options": ["72", "80", "84", "96"],
+      "answer": 2
+    },
+    {
+      "q": "A shopkeeper sells an item at 20% profit. If cost price is ₹500, selling price is?",
+      "options": ["₹550", "₹600", "₹650", "₹700"],
+      "answer": 1
+    },
+    {
+      "q": "If 5 workers complete a task in 12 days, how many days will 3 workers take?",
+      "options": ["15 days", "18 days", "20 days", "24 days"],
+      "answer": 2
+    },
+    {
+      "q": "The ratio of 3:4 is equivalent to?",
+      "options": ["6:8", "9:16", "12:15", "15:16"],
+      "answer": 0
+    },
+    {
+      "q": "What is the average of 10, 20, 30, 40, 50?",
+      "options": ["25", "30", "35", "40"],
+      "answer": 1
+    },
+    {
+      "q": "If x + 5 = 12, what is x?",
+      "options": ["5", "6", "7", "8"],
+      "answer": 2
+    },
+    {
+      "q": "A car travels 180 km in 3 hours. How far will it travel in 5 hours at the same speed?",
+      "options": ["240 km", "270 km", "300 km", "360 km"],
+      "answer": 2
+    },
+    {
+      "q": "What is 15% of 200?",
+      "options": ["20", "25", "30", "35"],
+      "answer": 2
+    }
+  ],
+  "web development": [
+    {
+      "q": "Which CSS layout is best for 2D page grids?",
+      "options": ["Flexbox", "Grid", "Float", "Position"],
+      "answer": 1
+    },
+    {
+      "q": "Largest Contentful Paint primarily measures?",
+      "options": ["Interactivity", "Visual stability", "Load of largest content", "Input delay"],
+      "answer": 2
+    },
+    {
+      "q": "Which tag is semantic?",
+      "options": ["div", "span", "section", "b"],
+      "answer": 2
+    },
+    {
+      "q": "What does HTTP stand for?",
+      "options": ["HyperText Transfer Protocol", "High Transfer Text Protocol", "HyperText Transmission Protocol", "High Text Transfer Protocol"],
+      "answer": 0
+    },
+    {
+      "q": "Which HTTP method is idempotent?",
+      "options": ["POST", "GET", "PATCH", "All of the above"],
+      "answer": 1
+    },
+    {
+      "q": "What is the purpose of CSS media queries?",
+      "options": ["Add animations", "Responsive design", "Import fonts", "Create variables"],
+      "answer": 1
+    },
+    {
+      "q": "Which HTML5 element is used for navigation links?",
+      "options": ["<nav>", "<menu>", "<links>", "<navigation>"],
+      "answer": 0
+    },
+    {
+      "q": "What does CORS stand for?",
+      "options": ["Cross-Origin Resource Sharing", "Cross-Origin Request Security", "Common Origin Resource Sharing", "Cross-Origin Response System"],
+      "answer": 0
+    },
+    {
+      "q": "Which CSS property controls text size?",
+      "options": ["text-size", "font-size", "text-style", "font-style"],
+      "answer": 1
+    },
+    {
+      "q": "What is the default display value of a <div> element?",
+      "options": ["inline", "block", "flex", "grid"],
+      "answer": 1
+    }
+  ],
+  "difficulty": {
+    "default": {
+      "easy": [
+        {
+          "q": "Which method adds an element to the end of an array?",
+          "options": ["push", "pop", "shift", "unshift"],
+          "answer": 0
+        },
+        {
+          "q": "What keyword creates a constant?",
+          "options": ["let", "var", "const", "static"],
+          "answer": 2
+        },
+        {
+          "q": "What is the type of NaN?",
+          "options": ["number", "NaN", "undefined", "object"],
+          "answer": 0
+        }
+      ],
+      "medium": [
+        {
+          "q": "What does Array.prototype.reduce do?",
+          "options": ["Filters array", "Transforms to single value", "Maps values", "Sorts array"],
+          "answer": 1
+        },
+        {
+          "q": "Which equality avoids type coercion?",
+          "options": ["==", "===", "!=", "="],
+          "answer": 1
+        },
+        {
+          "q": "Which copies an array?",
+          "options": ["a2 = a1", "a2 = [...a1]", "a2 = a1.push()", "a2 = a1.slice(1)"],
+          "answer": 1
+        }
+      ],
+      "hard": [
+        {
+          "q": "What is the output of [1,2,3].map(parseInt)?",
+          "options": ["[1,2,3]", "[1,NaN,NaN]", "[1,NaN,3]", "Error"],
+          "answer": 1
+        },
+        {
+          "q": "typeof null is?",
+          "options": ["null", "object", "undefined", "number"],
+          "answer": 1
+        },
+        {
+          "q": "Promise.race resolves when?",
+          "options": ["All resolve", "First settles", "Any rejects", "All reject"],
+          "answer": 1
+        }
+      ]
+    },
+    "company questions": {
+      "easy": [
+        {
+          "q": "You see a minor UI bug before demo. Best first step?",
+          "options": ["Refactor whole UI", "Log and hotfix after demo", "Open ticket and ignore", "Fix quickly if low risk"],
+          "answer": 3
+        },
+        {
+          "q": "Build failing due to lint. What next?",
+          "options": ["Disable lint", "Fix lint errors", "Force merge", "Rollback unrelated service"],
+          "answer": 1
+        }
+      ],
+      "medium": [
+        {
+          "q": "70% time spent awaiting 4 sequential APIs. First step?",
+          "options": ["Minify assets", "Parallelize and cache", "Add spinner", "SSR"],
+          "answer": 1
+        },
+        {
+          "q": "Race conditions updating same record. Best fix?",
+          "options": ["Bigger server", "Transactions/locking", "Retry endlessly", "Single thread"],
+          "answer": 1
+        }
+      ],
+      "hard": [
+        {
+          "q": "Secrets leaked in history. Immediate action?",
+          "options": ["Remove current code only", "Rotate, purge history, add scanning", "Document and continue", "Move to .env only"],
+          "answer": 1
+        },
+        {
+          "q": "Intermittent prod error with no logs. First approach?",
+          "options": ["Add structured logging + correlation IDs", "Scale servers", "Disable feature", "Blame network"],
+          "answer": 0
+        }
+      ]
+    },
+    "aptitude": {
+      "easy": [
+        {
+          "q": "What is 20% of 150?",
+          "options": ["20", "25", "30", "35"],
+          "answer": 2
+        },
+        {
+          "q": "Next in 3, 6, 9, ?",
+          "options": ["10", "11", "12", "15"],
+          "answer": 2
+        }
+      ],
+      "medium": [
+        {
+          "q": "Average of 10, 20, 30, 40?",
+          "options": ["20", "25", "30", "35"],
+          "answer": 1
+        },
+        {
+          "q": "Simplify ratio 18:24",
+          "options": ["3:4", "2:3", "4:3", "6:8"],
+          "answer": 0
+        }
+      ],
+      "hard": [
+        {
+          "q": "Train A is 20% faster than B. If B takes 60 min, A takes?",
+          "options": ["48m", "50m", "55m", "58m"],
+          "answer": 0
+        },
+        {
+          "q": "Compound interest yields higher than simple when?",
+          "options": ["Rate=0", "Time=0", "Always for t>1", "Never"],
+          "answer": 2
+        }
+      ]
+    },
+    "web development": {
+      "easy": [
+        {
+          "q": "CSS for 2D grids?",
+          "options": ["Flexbox", "Grid", "Float", "Position"],
+          "answer": 1
+        },
+        {
+          "q": "Semantic element?",
+          "options": ["div", "span", "section", "b"],
+          "answer": 2
+        }
+      ],
+      "medium": [
+        {
+          "q": "Best for responsive images?",
+          "options": ["<img srcset>", "<picture> only", "Fixed px sizes", "CSS only"],
+          "answer": 0
+        },
+        {
+          "q": "Improve LCP first?",
+          "options": ["Defer non-critical", "Remove all CSS", "Add more JS", "Inline all images"],
+          "answer": 0
+        }
+      ],
+      "hard": [
+        {
+          "q": "Specificity order (low→high)?",
+          "options": ["Inline < ID < Class < Element", "Element < Class < ID < Inline", "Class < Element < ID < Inline", "ID < Inline < Class < Element"],
+          "answer": 1
+        },
+        {
+          "q": "Contain layout thrashing by?",
+          "options": ["Synchronous measurements", "requestAnimationFrame batching", "Force reflow repeatedly", "Avoid CSS transforms"],
+          "answer": 1
+        }
+      ]
+    }
+  },
+  "puzzles": {
+    "game based aptitude": [
+      {
+        "grid": [
+          ["plus-blue", "plus-blue", "plus-blue", "empty"],
+          ["circle-green", "triangle-orange", "circle-green", "unknown"],
+          ["empty", "empty", "empty", "empty"],
+          ["square-red", "empty", "empty", "empty"]
+        ],
+        "options": ["square-red", "circle-green", "plus-blue", "triangle-orange"],
+        "answer": 3,
+        "rule": {
+          "type": "row-sequence",
+          "axis": "row",
+          "index": 1,
+          "sequence": ["circle-green", "triangle-orange", "circle-green", "triangle-orange"],
+          "cyclic": true
+        },
+        "explain": "Row pattern alternates Circle, Triangle. The missing tile should be Triangle (orange)."
+      },
+      {
+        "grid": [
+          ["square-red", "circle-green", "plus-blue", "triangle-orange"],
+          ["square-red", "circle-green", "plus-blue", "unknown"],
+          ["empty", "empty", "empty", "empty"],
+          ["empty", "empty", "empty", "empty"]
+        ],
+        "options": ["triangle-orange", "plus-blue", "circle-green", "square-red"],
+        "answer": 0,
+        "rule": {
+          "type": "row-sequence",
+          "axis": "row",
+          "index": 1,
+          "sequence": ["square-red", "circle-green", "plus-blue", "triangle-orange"],
+          "cyclic": false
+        },
+        "explain": "Second row follows the same left-to-right sequence as the first row."
+      }
+    ]
+  }
+}
