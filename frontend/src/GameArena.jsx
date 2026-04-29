@@ -3,180 +3,16 @@ import Leaderboard, { readLeaderboard, writeLeaderboard } from './Leaderboard';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import './GameArena.css';
 import AptitudePuzzle from './AptitudePuzzle';
+import { generateQuestions } from './utils/api';
+import { playSound, toggleSound, isSoundEnabled } from './utils/sounds';
+import { checkAchievements } from './utils/achievements';
+import BadgeDisplay, { BadgeNotification } from './components/BadgeDisplay';
+import questionsData from './data/questions.json';
 
-// Subject-specific question banks (legacy flat bank)
-const QUESTIONS_BY_SUBJECT = {
-  // Default/general JS bank
-  default: [
-    {
-      q: 'What does === mean in JavaScript?',
-      options: ['Assignment operator','Strict equality comparison','Loose equality comparison','Type coercion operator'],
-      answer: 1,
-    },
-    {
-      q: 'Which array method returns a new array with elements that pass a test?',
-      options: ['map','reduce','filter','forEach'],
-      answer: 2,
-    },
-    {
-      q: 'Which keyword declares a block-scoped variable?',
-      options: ['var','let','const','static'],
-      answer: 1,
-    },
-    {
-      q: 'What is the output of typeof null?',
-      options: ['null','undefined','object','number'],
-      answer: 2,
-    },
-  ],
-  // Cognizant-style gamified scenarios
-  'company questions': [
-    {
-      q: 'Sprint demo in 10 minutes: your API returns 500 in prod for one endpoint. What is your BEST immediate action?',
-      options: [
-        'Refactor the whole module for long-term stability',
-        'Roll back the last deploy and add a quick health-check alert',
-        'Ignore it for now and proceed with the demo',
-        'Open a Jira ticket and wait for triage tomorrow',
-      ],
-      answer: 1,
-    },
-    {
-      q: 'You are optimizing a dashboard loading in 6s. Profiling shows 70% spent awaiting 4 sequential API calls. What is the most impactful first step?',
-      options: [
-        'Minify CSS and images',
-        'Parallelize API calls and cache stable responses',
-        'Add a loading spinner to improve perceived speed',
-        'Move all logic to the client side',
-      ],
-      answer: 1,
-    },
-    {
-      q: 'A payments feature intermittently fails under load. Logs show race conditions updating the same record. What’s the best fix?',
-      options: [
-        'Increase server CPU and memory',
-        'Introduce optimistic locking or transactions for writes',
-        'Retry failed writes endlessly',
-        'Disable concurrency until later',
-      ],
-      answer: 1,
-    },
-    {
-      q: 'Security review flags secrets in code history. What should you do NOW?',
-      options: [
-        'Remove the secrets from current code only',
-        'Rotate the secrets, purge from history, add pre-commit secret scanning',
-        'Document the incident and continue',
-        'Push secrets to .env and call it done',
-      ],
-      answer: 1,
-    },
-  ],
-  aptitude: [
-    { q: 'If a train travels 120 km in 2 hours, its average speed is?', options: ['40 km/h','50 km/h','60 km/h','80 km/h'], answer: 2 },
-    { q: 'The next number in the series 2, 6, 12, 20, ? is', options: ['24','28','30','32'], answer: 1 },
-    { q: 'What is 35% of 240?', options: ['72','80','84','96'], answer: 2 },
-  ],
-  'web development': [
-    { q: 'Which CSS layout is best for 2D page grids?', options: ['Flexbox','Grid','Float','Position'], answer: 1 },
-    { q: 'Largest Contentful Paint primarily measures?', options: ['Interactivity','Visual stability','Load of largest content','Input delay'], answer: 2 },
-    { q: 'Which tag is semantic?', options: ['div','span','section','b'], answer: 2 },
-  ],
-};
-
-// Level-based difficulty banks; prefer these if present
-// Easy -> Level 0, Medium -> Level 1, Hard -> Level 2+
-const DIFFICULTY_QUESTIONS_BY_SUBJECT = {
-  default: {
-    easy: [
-      { q: 'Which method adds an element to the end of an array?', options: ['push','pop','shift','unshift'], answer: 0 },
-      { q: 'What keyword creates a constant?', options: ['let','var','const','static'], answer: 2 },
-      { q: 'What is the type of NaN?', options: ['number','NaN','undefined','object'], answer: 0 },
-    ],
-    medium: [
-      { q: 'What does Array.prototype.reduce do?', options: ['Filters array','Transforms to single value','Maps values','Sorts array'], answer: 1 },
-      { q: 'Which equality avoids type coercion?', options: ['==','===','!=','='], answer: 1 },
-      { q: 'Which copies an array?', options: ['a2 = a1','a2 = [...a1]','a2 = a1.push()','a2 = a1.slice(1)'], answer: 1 },
-    ],
-    hard: [
-      { q: 'What is the output of [1,2,3].map(parseInt)?', options: ['[1,2,3]','[1,NaN,NaN]','[1,NaN,3]','Error'], answer: 1 },
-      { q: 'typeof null is?', options: ['null','object','undefined','number'], answer: 1 },
-      { q: 'Promise.race resolves when?', options: ['All resolve','First settles','Any rejects','All reject'], answer: 1 },
-    ],
-  },
-  'company questions': {
-    easy: [
-      { q: 'You see a minor UI bug before demo. Best first step?', options: ['Refactor whole UI','Log and hotfix after demo','Open ticket and ignore','Fix quickly if low risk'], answer: 3 },
-      { q: 'Build failing due to lint. What next?', options: ['Disable lint','Fix lint errors','Force merge','Rollback unrelated service'], answer: 1 },
-    ],
-    medium: [
-      { q: '70% time spent awaiting 4 sequential APIs. First step?', options: ['Minify assets','Parallelize and cache','Add spinner','SSR'], answer: 1 },
-      { q: 'Race conditions updating same record. Best fix?', options: ['Bigger server','Transactions/locking','Retry endlessly','Single thread'], answer: 1 },
-    ],
-    hard: [
-      { q: 'Secrets leaked in history. Immediate action?', options: ['Remove current code only','Rotate, purge history, add scanning','Document and continue','Move to .env only'], answer: 1 },
-      { q: 'Intermittent prod error with no logs. First approach?', options: ['Add structured logging + correlation IDs','Scale servers','Disable feature','Blame network'], answer: 0 },
-    ],
-  },
-  aptitude: {
-    easy: [
-      { q: 'What is 20% of 150?', options: ['20','25','30','35'], answer: 2 },
-      { q: 'Next in 3, 6, 9, ?', options: ['10','11','12','15'], answer: 2 },
-    ],
-    medium: [
-      { q: 'Average of 10, 20, 30, 40?', options: ['20','25','30','35'], answer: 1 },
-      { q: 'Simplify ratio 18:24', options: ['3:4','2:3','4:3','6:8'], answer: 0 },
-    ],
-    hard: [
-      { q: 'Train A is 20% faster than B. If B takes 60 min, A takes?', options: ['48m','50m','55m','58m'], answer: 0 },
-      { q: 'Compound interest yields higher than simple when?', options: ['Rate=0','Time=0','Always for t>1','Never'], answer: 2 },
-    ],
-  },
-  'web development': {
-    easy: [
-      { q: 'CSS for 2D grids?', options: ['Flexbox','Grid','Float','Position'], answer: 1 },
-      { q: 'Semantic element?', options: ['div','span','section','b'], answer: 2 },
-    ],
-    medium: [
-      { q: 'Best for responsive images?', options: ['<img srcset>','<picture> only','Fixed px sizes','CSS only'], answer: 0 },
-      { q: 'Improve LCP first?', options: ['Defer non-critical','Remove all CSS','Add more JS','Inline all images'], answer: 0 },
-    ],
-    hard: [
-      { q: 'Specificity order (low→high)?', options: ['Inline < ID < Class < Element','Element < Class < ID < Inline','Class < Element < ID < Inline','ID < Inline < Class < Element'], answer: 1 },
-      { q: 'Contain layout thrashing by?', options: ['Synchronous measurements','requestAnimationFrame batching','Force reflow repeatedly','Avoid CSS transforms'], answer: 1 },
-    ],
-  },
-};
-
-// Visual puzzles (Cognizant-style aptitude) scoped to the subject 'Game Based Aptitude'
-const PUZZLES_BY_SUBJECT = {
-  'game based aptitude': [
-    {
-      grid: [
-        ['plus-blue','plus-blue','plus-blue','empty'],
-        ['circle-green','triangle-orange','circle-green','unknown'],
-        ['empty','empty','empty','empty'],
-        ['square-red','empty','empty','empty'],
-      ],
-      options: ['square-red','circle-green','plus-blue','triangle-orange'],
-      answer: 3,
-      rule: { type: 'row-sequence', axis: 'row', index: 1, sequence: ['circle-green','triangle-orange','circle-green','triangle-orange'], cyclic: true },
-      explain: 'Row pattern alternates Circle, Triangle. The missing tile should be Triangle (orange).',
-    },
-    {
-      grid: [
-        ['square-red','circle-green','plus-blue','triangle-orange'],
-        ['square-red','circle-green','plus-blue','unknown'],
-        ['empty','empty','empty','empty'],
-        ['empty','empty','empty','empty'],
-      ],
-      options: ['triangle-orange','plus-blue','circle-green','square-red'],
-      answer: 0,
-      rule: { type: 'row-sequence', axis: 'row', index: 1, sequence: ['square-red','circle-green','plus-blue','triangle-orange'], cyclic: false },
-      explain: 'Second row follows the same left-to-right sequence as the first row.',
-    },
-  ],
-};
+// Load questions from JSON file
+const QUESTIONS_BY_SUBJECT = questionsData;
+const DIFFICULTY_QUESTIONS_BY_SUBJECT = questionsData.difficulty;
+const PUZZLES_BY_SUBJECT = questionsData.puzzles;
 
 function GameArena() {
   const navigate = useNavigate();
@@ -204,23 +40,137 @@ function GameArena() {
     { name: 'Level 3: Boss', challengerVideo: '/Videos/green.mp4' },
   ]), []);
   const [level, setLevel] = useState(0);
+  const [aiQuestions, setAiQuestions] = useState([]);
+  const [loadingQuestions, setLoadingQuestions] = useState(false);
+  const [useAI, setUseAI] = useState(true); // Toggle to use AI-generated questions (enabled by default)
+  const [askedQuestions, setAskedQuestions] = useState(new Set()); // Track asked questions
+  
+  // Achievement tracking
+  const [newBadges, setNewBadges] = useState([]);
+  const [showBadgeNotification, setShowBadgeNotification] = useState(false);
+  const [currentBadge, setCurrentBadge] = useState(null);
+  const [minPlayerHP, setMinPlayerHP] = useState(100); // Track lowest HP for comeback achievement
+  const [correctStreak, setCorrectStreak] = useState(0); // Track consecutive correct answers
+  const [questionStartTime, setQuestionStartTime] = useState(null); // Track answer speed
+  const [hadFastAnswer, setHadFastAnswer] = useState(false); // Track if any answer was fast
 
   // Placeholder video sources. Replace with your actual files in /public/Videos
   const playerVideo = '/Videos/player.mp4';
   const challengerVideo = (LEVELS[level] && LEVELS[level].challengerVideo) || '/Videos/Challenger.mp4';
 
+  // Shuffle array utility
+  const shuffleArray = (array) => {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  };
+
+  // Fetch AI-generated questions when level or subject changes, or when questions run out
+  useEffect(() => {
+    if (!useAI) return;
+    
+    // Check if we need new questions (exhausted current batch)
+    const needsNewQuestions = aiQuestions.length === 0 || idx >= aiQuestions.length;
+    if (!needsNewQuestions) return;
+    
+    let isCancelled = false;
+    
+    const fetchAIQuestions = async () => {
+      setLoadingQuestions(true);
+      try {
+        console.log(`🔄 Requesting AI questions for ${subject}, level ${level} (idx: ${idx}/${aiQuestions.length})`);
+        const response = await generateQuestions(subject, level, 3); // Request 3 questions for speed
+        
+        console.log('📦 Response received:', response);
+        
+        if (!isCancelled && response.questions && response.questions.length > 0) {
+          // Shuffle questions to avoid repetition
+          const shuffled = shuffleArray(response.questions);
+          
+          // If we're continuing (not starting fresh), append to existing questions
+          if (idx >= aiQuestions.length && aiQuestions.length > 0) {
+            console.log(`➕ Appending ${shuffled.length} new questions to existing ${aiQuestions.length}`);
+            setAiQuestions(prev => [...prev, ...shuffled]);
+          } else {
+            // Fresh start
+            setAiQuestions(shuffled);
+            setIdx(0); // Reset question index only on fresh start
+          }
+          
+          setAskedQuestions(new Set()); // Clear asked questions when new batch arrives
+          console.log(`✅ Loaded ${shuffled.length} AI questions:`, shuffled.map(q => q.q));
+        } else if (!isCancelled) {
+          console.warn('⚠️ No questions received, falling back to static');
+          setUseAI(false);
+        }
+      } catch (error) {
+        console.error('❌ Failed to generate AI questions:', error.message);
+        if (!isCancelled) {
+          // Fallback to static questions on error
+          console.log('📚 Switching to static questions');
+          setUseAI(false);
+          alert('AI question generation timed out. Switched to static questions. Click the 🤖 AI button to try again later.');
+        }
+      } finally {
+        if (!isCancelled) {
+          setLoadingQuestions(false);
+        }
+      }
+    };
+
+    fetchAIQuestions();
+    
+    return () => {
+      isCancelled = true; // Prevent state updates if component unmounts or effect re-runs
+    };
+  }, [subject, level, useAI, idx, aiQuestions.length]);
+
   const questions = useMemo(() => {
+    // Use AI-generated questions if available
+    if (useAI && aiQuestions.length > 0) {
+      return aiQuestions;
+    }
+    
+    // Fallback to static questions (shuffled)
     const key = subject; // already lowercased
     const banks = DIFFICULTY_QUESTIONS_BY_SUBJECT[key];
+    let questionSet = [];
+    
     if (banks) {
       const bucket = level >= 2 ? 'hard' : level === 1 ? 'medium' : 'easy';
-      const set = banks[bucket] || [];
-      if (set.length) return set;
+      questionSet = banks[bucket] || [];
     }
-    // fallback to legacy flat bank
-    return QUESTIONS_BY_SUBJECT[key] || QUESTIONS_BY_SUBJECT.default;
-  }, [subject, level]);
-  const question = useMemo(() => questions[idx % questions.length], [idx, questions]);
+    
+    if (questionSet.length === 0) {
+      questionSet = QUESTIONS_BY_SUBJECT[key] || QUESTIONS_BY_SUBJECT.default;
+    }
+    
+    // Shuffle static questions too
+    return shuffleArray(questionSet);
+  }, [subject, level, useAI, aiQuestions]);
+  
+  // Get current question - fetch new batch when running out
+  const question = useMemo(() => {
+    if (questions.length === 0) return null;
+    
+    // Return current question if within bounds
+    if (idx < questions.length) {
+      return questions[idx];
+    }
+    
+    // If we've exhausted questions and using AI, show last question while loading
+    if (useAI && loadingQuestions) {
+      console.log(`⏳ Loading new questions, showing last question temporarily`);
+      return questions[questions.length - 1]; // Show last question while loading
+    }
+    
+    // Fallback: cycle through for static questions
+    const questionIndex = idx % questions.length;
+    return questions[questionIndex];
+  }, [idx, questions, useAI, loadingQuestions]);
 
   const puzzles = useMemo(() => PUZZLES_BY_SUBJECT[subject] || null, [subject]);
   const usePuzzle = !!puzzles; // subjects that use visual puzzles
@@ -460,6 +410,7 @@ function GameArena() {
     const initial = Math.max(8, 15 - level * 2);
     setTimeLeft(initial);
     setSuggestion('');
+    setQuestionStartTime(Date.now()); // Start timer for speed achievement
     const iv = setInterval(() => {
       setTimeLeft((t) => {
         if (selected !== null) return t; // stop counting when answered
@@ -467,6 +418,10 @@ function GameArena() {
           clearInterval(iv);
           if (!usePuzzle && !suggestion) setSuggestion(generateSuggestion(question));
           return 0;
+        }
+        // Play tick sound when time is running low (last 5 seconds)
+        if (t <= 5) {
+          playSound('tick');
         }
         return t - 1;
       });
@@ -551,18 +506,34 @@ function GameArena() {
   const onSelect = (i) => {
     if (selected !== null || paused) return;
     setSelected(i);
+    playSound('click'); // Play click sound on selection
+    
+    // Check answer speed for Speed Demon achievement
+    const answerTime = questionStartTime ? (Date.now() - questionStartTime) / 1000 : 999;
+    const isFastAnswer = answerTime < 5;
+    if (isFastAnswer) setHadFastAnswer(true);
+    
     const correct = usePuzzle ? validatePuzzle(puzzle, i) : (i === question.answer);
     if (usePuzzle) setSelectedCorrect(!!correct);
     setTotalCount((n) => n + 1);
+    
     if (correct) {
       setResult('Correct!');
       setCorrectCount((n) => n + 1);
+      setCorrectStreak((s) => s + 1); // Track streak
       setChallengerHP((hp) => Math.max(0, hp - 20));
       setChallengerAnim('hit');
+      playSound('correct'); // Play success sound
     } else {
       setResult('Wrong!');
-      setPlayerHP((hp) => Math.max(0, hp - 20));
+      setCorrectStreak(0); // Reset streak on wrong answer
+      setPlayerHP((hp) => {
+        const newHP = Math.max(0, hp - 20);
+        setMinPlayerHP((min) => Math.min(min, newHP)); // Track lowest HP
+        return newHP;
+      });
       setPlayerAnim('hit');
+      playSound('wrong'); // Play error sound
     }
     setSuggestion('');
     timerRef.current = setTimeout(() => {
@@ -575,7 +546,7 @@ function GameArena() {
   };
   const gameOver = playerHP === 0 || challengerHP === 0;
 
-  // Persist score to leaderboard once per game over
+  // Persist score to leaderboard and check achievements once per game over
   const [savedScore, setSavedScore] = useState(false);
   useEffect(() => {
     if (!gameOver || savedScore) return;
@@ -584,12 +555,43 @@ function GameArena() {
     const name = localStorage.getItem('playerName') || 'Player';
     const key = subject;
     const list = readLeaderboard(key);
-    const next = [...list, { name, score: percent, ts: Date.now() }]
-      .sort((a,b) => b.score - a.score || a.ts - b.ts);
-    writeLeaderboard(key, next);
+    
+    // Check if this exact name+score combination already exists
+    const isDuplicate = list.some(entry =>
+      entry.name === name && Math.round(entry.score) === Math.round(percent)
+    );
+    
+    // Only add if not a duplicate, or if it's a different score for the same name
+    if (!isDuplicate) {
+      const next = [...list, { name, score: percent, ts: Date.now() }]
+        .sort((a,b) => b.score - a.score || a.ts - b.ts);
+      writeLeaderboard(key, next);
+    }
+    
+    // Check for achievements
+    const won = challengerHP === 0;
+    const perfectScore = denom > 0 && correctCount === denom;
+    const comeback = won && minPlayerHP < 40;
+    
+    const unlockedBadges = checkAchievements({
+      won,
+      perfectScore,
+      fastAnswer: hadFastAnswer,
+      comeback,
+      subject: key,
+      level,
+      correctStreak
+    });
+    
+    if (unlockedBadges.length > 0) {
+      setNewBadges(unlockedBadges);
+      setCurrentBadge(unlockedBadges[0]);
+      setShowBadgeNotification(true);
+    }
+    
     setSavedScore(true);
     // reset flag when restarting
-  }, [gameOver, savedScore, correctCount, totalCount, subject]);
+  }, [gameOver, savedScore, correctCount, totalCount, subject, challengerHP, minPlayerHP, hadFastAnswer, level, correctStreak]);
 
   return (
     <div className="arena-page">
@@ -622,9 +624,47 @@ function GameArena() {
               <>
                 {!usePuzzle && <h2 className="question">{question.q}</h2>}
                 <div className="quiz-meta" style={{display:'flex', justifyContent:'space-between', alignItems:'center', gap:12}}>
-                  <div className="timer" style={{opacity:0.9}}>Time left: {timeLeft}s</div>
+                  <div className="timer" style={{opacity:0.9}}>
+                    Time left: {timeLeft}s
+                    {loadingQuestions && <span style={{marginLeft:8, fontSize:'0.9em'}}>⏳ Loading questions...</span>}
+                  </div>
                   <div className="actions" style={{display:'flex', gap:8}}>
+                    <button
+                      className={`btn ${useAI ? 'yellow' : 'gray'}`}
+                      onClick={() => {
+                        playSound('click');
+                        setUseAI(!useAI);
+                        setIdx(0); // Reset to first question
+                        setAskedQuestions(new Set()); // Clear asked questions
+                      }}
+                      type="button"
+                      title={useAI ? 'Using AI-generated questions. Click to use static questions.' : 'Using static questions. Click to use AI-generated questions.'}
+                    >
+                      {useAI ? '🤖 AI' : '📚 Static'}
+                    </button>
                     <button className="btn gray" onClick={toggleListening} type="button">{listening ? 'Stop Mic' : 'Use Voice'}</button>
+                    <button
+                      className="btn gray"
+                      onClick={() => {
+                        const enabled = toggleSound();
+                        playSound('click');
+                      }}
+                      type="button"
+                      title={isSoundEnabled() ? 'Mute sounds' : 'Enable sounds'}
+                    >
+                      {isSoundEnabled() ? '🔊' : '🔇'}
+                    </button>
+                    <button
+                      className="btn red"
+                      onClick={() => {
+                        playSound('click');
+                        navigate('/subjects');
+                      }}
+                      type="button"
+                      title="Quit quiz and return to subject selection"
+                    >
+                      Quit
+                    </button>
                   </div>
                 </div>
                 {usePuzzle ? (
@@ -673,9 +713,30 @@ function GameArena() {
                 <div className="score" style={{marginTop:12}}>
                   Score: {correctCount}/{totalCount} ({totalCount ? Math.round((correctCount/totalCount)*100) : 0}%)
                 </div>
+                
+                {/* Show newly unlocked badges */}
+                {newBadges.length > 0 && (
+                  <div style={{marginTop:16, padding:'12px', background:'rgba(245,158,11,0.1)', borderRadius:'8px', border:'1px solid rgba(245,158,11,0.3)'}}>
+                    <div style={{fontSize:'1.1rem', fontWeight:'bold', color:'#F59E0B', marginBottom:8}}>
+                      🎉 {newBadges.length} New Badge{newBadges.length > 1 ? 's' : ''} Unlocked!
+                    </div>
+                    <div style={{display:'flex', gap:8, justifyContent:'center', flexWrap:'wrap'}}>
+                      {newBadges.map((badge, i) => (
+                        <div key={i} style={{fontSize:'2rem', cursor:'pointer'}} title={badge.name}>
+                          {badge.icon}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {/* Compact badge display */}
+                <BadgeDisplay compact={true} />
+                
                 <div className="go-actions" style={{display:'flex', gap:12, flexWrap:'wrap', justifyContent:'center'}}>
                   {playerHP > 0 && level < LEVELS.length - 1 && (
                     <button className="btn yellow" onClick={() => {
+                      playSound('levelup'); // Play level up sound
                       setIdx(0);
                       setSelected(null);
                       setResult('');
@@ -683,11 +744,28 @@ function GameArena() {
                       setChallengerHP(100);
                       setPlayerAnim('');
                       setChallengerAnim('');
+                      setMinPlayerHP(100);
+                      setCorrectStreak(0);
+                      setHadFastAnswer(false);
                       setLevel((lv) => lv + 1);
                     }}>Next Level</button>
                   )}
-                  <button className="btn yellow" onClick={() => { setPlayerHP(100); setChallengerHP(100); setIdx(0); setSelected(null); setResult(''); setCorrectCount(0); setTotalCount(0); setLevel(0); }}>Restart</button>
-                  <button className="btn gray" onClick={() => navigate('/subjects')}>Back</button>
+                  <button className="btn yellow" onClick={() => {
+                    playSound('click');
+                    setPlayerHP(100);
+                    setChallengerHP(100);
+                    setIdx(0);
+                    setSelected(null);
+                    setResult('');
+                    setCorrectCount(0);
+                    setTotalCount(0);
+                    setLevel(0);
+                    setMinPlayerHP(100);
+                    setCorrectStreak(0);
+                    setHadFastAnswer(false);
+                    setSavedScore(false);
+                  }}>Restart</button>
+                  <button className="btn gray" onClick={() => { playSound('click'); navigate('/subjects'); }}>Back</button>
                 </div>
                 <div style={{ marginTop: 16 }}>
                   <Leaderboard subject={subject} limit={5} />
@@ -697,6 +775,22 @@ function GameArena() {
           </div>
         </div>
       </div>
+      
+      {/* Badge Notification Popup */}
+      {showBadgeNotification && currentBadge && (
+        <BadgeNotification
+          badge={currentBadge}
+          onClose={() => {
+            const nextIndex = newBadges.indexOf(currentBadge) + 1;
+            if (nextIndex < newBadges.length) {
+              setCurrentBadge(newBadges[nextIndex]);
+            } else {
+              setShowBadgeNotification(false);
+              setCurrentBadge(null);
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

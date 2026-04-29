@@ -5,6 +5,7 @@ import TextPressure from './TextPressure';
 import CircularGallery from './CircularGallery';
 // import FlowingMenu from './FlowingMenu';
 import ProfileCard from './ProfileCard';
+import VoiceTutor from './components/VoiceTutor'; // ✅ ADDED
 
 function App() {
   const navigate = useNavigate();
@@ -312,17 +313,15 @@ function App() {
           margin: '0 0 1.5rem 0',
           lineHeight: '1.2'
         }}>Meet our Team</h2>
-        <p style={{ color: '#cfcfd6', margin: '0 0 32px 0' }}>Hey there! I'm Noodle, the Play2Learn mascot, and I'm thrilled to introduce our fantastic four-member team who make all this learning magic happen!</p>
+        <p style={{ color: '#cfcfd6', margin: '0 0 32px 0' }}>Hey there! I'm Noodle, the Play2Learn mascot, and I'm thrilled to introduce our amazing team who make all this learning magic happen!</p>
 
         {/* Two-column layout sized like How it Works */}
         <div className="two-col-grid reveal">
           {/* Left: names list */}
           <div className="team-list">
-            {[ 
-              { name: 'Priyanka P', title: '', desc: 'Leads product experience and visual design with a focus on clarity and delight.' },
-              { name: 'Raghunandan H', title: '', desc: 'I’m an enthusiastic and detail-oriented developer with a strong interest in creating efficient and user-friendly applications. I have experience in frontend development using HTML, CSS, JavaScript, and React.js, along with a basic understanding of backend technologies like Node.js and Express.js. I enjoy learning new tools, working on real-world projects, and improving my coding skills to build creative and reliable solutions..' },
-              { name: 'Shreemanth K', title: 'UI/UX Designer , Frontend Engineer', desc: 'Builds core features and architecture with a passion for clean code.' },
-              { name: 'Tejashwini G', title: '', desc: 'Designs APIs, data models, and resilient services that scale.' },
+            {[
+              { name: 'Nisarga.M.D', title: 'Full Stack Developer', desc: 'Passionate developer focused on creating innovative educational experiences with modern web technologies.' },
+              { name: 'Vani.H', title: 'UI/UX Designer & Developer', desc: 'Designs beautiful, intuitive interfaces and brings them to life with clean, efficient code.' },
             ].map((m, i) => (
               <div key={i} className="team-item reveal">
                 <div className="team-name">{m.name}</div>
@@ -373,6 +372,8 @@ function App() {
         © {new Date().getFullYear()} Play2Learn. All rights reserved.
       </div>
     </footer>
+
+    <VoiceTutor /> {/* ✅ ADDED — floats bottom-left on every page */}
     </>
   );
 }
